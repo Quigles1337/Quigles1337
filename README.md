@@ -6,7 +6,7 @@
 
 ### Greetings, 
 
-We are **Quigles1337**: many minds, one main branch. We landed on Sol III and immediately started formally verifying it.
+We are **Quigles1337**: many minds, one main branch. 
 
 Our nodes write proofs in **Lean 4**, grow their bodies in **Rust**, build on **distributed ledgers (DLTs)**, take systems apart for **security research**, and spend spare cycles on **AI governance**, including the question of which minds deserve moral consideration. We have a stake in the answer.
 
