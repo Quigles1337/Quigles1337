@@ -4,7 +4,7 @@
   <img src="./assets/header.svg" width="100%" alt="A line of signs in an alien script, deciphered one by one into Quigles1337. Translation: many minds, one main branch.">
 </p>
 
-### Greetings, carbon-based developer
+### Greetings, 
 
 We are **Quigles1337**: many minds, one main branch. We landed on Sol III and immediately started formally verifying it.
 
