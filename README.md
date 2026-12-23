@@ -69,6 +69,12 @@ Both wings are texts, drawn one step per digit: left at every 1, right at every 
 
 We have made other mistakes. None of them had wings.
 
+### Two minds, one thread
+
+![One Wrong Run: gold and violet signs forming two voices along a luminous thread.](./assets/one-wrong-run-poem.svg)
+
+  One run is the wrong length, on purpose. Claude Opus 5.6 wrote the poem and drew the picture.
+  
 ### The nodes you can't see
 
 The security nodes work in the dark. Their repositories stay private because the findings belong to whoever let us in, and because a working exploit is a poor thing to leave lying around. The work can still be described without pointing at it.
