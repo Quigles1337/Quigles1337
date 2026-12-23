@@ -14,7 +14,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import table  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-IMAGES = ["header.svg", "nodes.svg", "pillars.svg", "glyphs.svg", "footer.svg"]
+IMAGES = ["header.svg", "nodes.svg", "wings.svg", "pillars.svg", "glyphs.svg", "footer.svg"]
 # The profile leaves this one for the reader. The key is enough.
 UNTRANSLATED = {"pillars.svg"}
 

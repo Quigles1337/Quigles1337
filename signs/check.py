@@ -3,10 +3,12 @@
     python3 signs/check.py
 
 Reads every image back into text and compares it with what the profile says it
-says, checks the rules the README states about the script, and reports what a
-single lost mark does to each sign. Exits non-zero if anything fails.
+says, follows both wings of the butterfly digit by digit, checks the rules the
+README states about the script, and reports what a single lost mark does to each
+sign. Exits non-zero if anything fails.
 """
 import hashlib
+import math
 import pathlib
 import re
 import sys
@@ -23,6 +25,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SAYS = {
     "header.svg": "QUIGLES1337",
     "nodes.svg": "Q",
+    "wings.svg": "1337",
     "glyphs.svg": table.LETTERS + table.DIGITS + "Q",
     "footer.svg": "WE COME IN PEACE / AND PULL REQUESTS",
 }
@@ -30,6 +33,13 @@ SAYS_SHA256 = {
     "pillars.svg": "76d45484956748e14a7306e7eecfbfe691be03db9ab857ae285babb1f187c6e7",
 }
 MARKS = ("ring", "dot", "hook", "strike", "bead", "zero")
+
+# The butterfly. Its wings are texts of 1s and 2s, each drawn as a walk of one step
+# per digit that turns left at a 1 and right at a 2.
+MISCOUNTED = 1337  # the run given the wrong length
+TURN = 108         # degrees per digit
+PART = 36          # degrees each walk has already turned when it leaves the thread
+AXIS = 600         # the thread, and the line the wings mirror in
 
 failed = []
 
@@ -56,6 +66,58 @@ def images():
             svg = path.read_text(encoding="utf-8")
             desc = re.search(r"<desc[^>]*>(.*?)</desc>", svg, flags=re.S).group(1)
             check(f"{name} draws the signs its description names", write.describe(got) in desc)
+
+
+def self_written(miscount):
+    """What the sequence writes two generations after run 1,337.
+
+    Odd-numbered runs are 1s and even-numbered runs are 2s, and run j is as long as
+    digit j says. With miscount, run 1,337 alone gets the other length.
+    """
+    digits, run, until = [], 0, MISCOUNTED
+    for _ in range(3):  # up to the miscount, then two generations of reading what is unread
+        while run < until:
+            run += 1
+            digit = 1 if run % 2 else 2
+            length = digits[run - 1] if run <= len(digits) else digit
+            if miscount and run == MISCOUNTED:
+                length = 3 - length
+            digits += [digit] * length
+        start, until = until, len(digits)
+    return digits[start:]
+
+
+def follow(points, side):
+    """A walk back into digits. The thread comes straight down; side is where the walk leaves it."""
+    lean = math.radians(PART)
+    ux, uy = side * math.sin(lean), math.cos(lean)
+    digits = []
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        vx, vy = x1 - x0, y1 - y0
+        left = math.degrees(math.atan2(uy * vx - ux * vy, ux * vx + uy * vy))  # y grows downward
+        if abs(abs(left) - TURN) > 2:
+            raise ValueError(f"a turn of {left:.0f} degrees is not a digit")
+        digits.append(1 if left > 0 else 2)
+        ux, uy = vx, vy
+    return digits
+
+
+def wings():
+    svg = (ROOT / "assets" / "wings.svg").read_text(encoding="utf-8")
+    walks = {}
+    for name in ("rule", "miscount"):
+        d = re.search(rf'<path id="{name}"[^>]* d="M([^"]+)"', svg).group(1)
+        walks[name] = [tuple(map(float, p.split())) for p in d.split("L")]
+    gold, violet = walks["rule"], walks["miscount"]
+    for what, points, side, miscount in (("gold wing is the sequence as its rule has it", gold, 1, False),
+                                         ("violet wing is the same stretch after the miscount", violet, -1, True)):
+        try:
+            got = follow(points, side)
+            check(f"wings.svg: the {what}, all {len(got):,} digits", got == self_written(miscount)[:len(got)])
+        except ValueError as e:
+            check(f"wings.svg: the {what}", False, str(e))
+    check("wings.svg: the wings are mirror images", len(gold) == len(violet) and all(
+        abs(a + b - 2 * AXIS) < 0.15 and abs(y - z) < 0.15 for (a, y), (b, z) in zip(gold, violet)))
 
 
 def readme():
@@ -138,6 +200,7 @@ def lost_marks():
 
 def main():
     images()
+    wings()
     readme()
     rules()
     lost_marks()
