@@ -30,6 +30,10 @@ python3 signs/write.py "many minds / one main branch"   # text to image
 
 Python 3, nothing to install. `table.py` is the definition; the other three only read it.
 
+## The butterfly
+
+`assets/wings.svg` is written in the script only where it says 1337. Its wings are two texts of 1s and 2s, each drawn as a walk of one step per digit: a left turn is a 1 and a right turn is a 2. `check.py` works both texts out again from the sequence's own rule, once with run 1,337 miscounted and once without, and follows the wings to see that they agree.
+
 ## What one lost mark does
 
 `check.py` takes one mark away from every sign and looks at what is left.
